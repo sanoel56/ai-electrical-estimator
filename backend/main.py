@@ -10,7 +10,7 @@ from models import EstimateInput
 from estimator import run_estimate
 from tables import pec_tables, nec_tables
 
-app = FastAPI(title="AI Electrical Estimator", version="1.0.0")
+app = FastAPI(title="Electrical Estimator", version="1.0.0")
 
 
 @app.post("/api/estimate")
