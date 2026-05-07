@@ -1,0 +1,640 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Electrical Estimator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0f172a;
+  --accent: #f59e0b;
+  --success: #10b981;
+  --danger: #ef4444;
+  --info: #3b82f6;
+  --warning: #f59e0b;
+  --card-bg: #ffffff;
+  --bg: #f1f5f9;
+  --text: #1e293b;
+  --text-secondary: #64748b;
+  --text-light: #94a3b8;
+  --border: #e2e8f0;
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --radius: 10px;
+  --shadow: 0 1px 3px rgba(0,0,0,0.06);
+  --shadow-hover: 0 6px 16px rgba(0,0,0,0.08);
+  --shadow-btn: 0 4px 14px rgba(245,158,11,0.3);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+/* ===== Header ===== */
+header {
+  background: var(--navy);
+  background-image:
+    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 40px 40px;
+  border-bottom: 3px solid var(--accent);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  padding: 0 24px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.header-left { display: flex; align-items: center; gap: 12px; }
+.header-logo { font-size: 20px; font-weight: 800; color: #fff; letter-spacing: -0.5px; }
+.header-logo span { color: var(--accent); }
+.header-sub { font-size: 11px; color: var(--text-light); font-weight: 500; padding: 3px 8px; background: rgba(255,255,255,0.08); border-radius: 4px; display: none; }
+@media (min-width: 640px) { .header-sub { display: inline-block; } }
+.header-nav { display: flex; gap: 8px; }
+.header-nav a { color: var(--text-light); text-decoration: none; font-size: 13px; font-weight: 500; padding: 6px 14px; border-radius: 6px; transition: all 0.15s; display: flex; align-items: center; gap: 6px; }
+.header-nav a:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+/* ===== Container ===== */
+.container { max-width: 1400px; margin: 0 auto; padding: 16px; }
+@media (min-width: 768px) { .container { padding: 20px 24px; } }
+
+/* ===== Cards (no borders, shadow-based separation) ===== */
+.card { background: var(--card-bg); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 20px; border: none; overflow: hidden; transition: box-shadow 0.2s; }
+.card:hover { box-shadow: var(--shadow-hover); }
+.card-header { display: flex; align-items: center; gap: 8px; padding: 12px 16px; font-size: 14px; font-weight: 600; color: var(--text); background: #fafbfc; border-bottom: 1px solid var(--border); }
+.card-body { padding: 16px; }
+
+/* ===== Form Grid ===== */
+.form-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 768px) { .form-grid { grid-template-columns: 1fr 1fr; } }
+@media (min-width: 1024px) { .form-grid { grid-template-columns: 1fr 1fr 1fr; } }
+.form-field { display: flex; flex-direction: column; gap: 2px; max-width: 260px; }
+.form-field label { font-size: 12px; font-weight: 600; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.3px; }
+.form-field input, .form-field select { padding: 8px 8px; border: 1px solid var(--border); border-radius: 6px; font-size: 14px; font-family: var(--font); background: #fff; color: var(--text); transition: border 0.15s, box-shadow 0.15s; }
+.form-field input:focus, .form-field select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(245,158,11,0.1); }
+.form-field select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' fill='%2364748b'%3E%3Cpath d='M0 0l5 6 5-6z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 6px center; padding-right: 18px; }
+
+/* ===== Rate Toggle ===== */
+.rate-group { display: flex; gap: 0; max-width: 210px; }
+.rate-group input { width: 110px; border-radius: 6px 0 0 6px; border-right: none; }
+.period-toggle { display: flex; border: 1px solid var(--border); border-radius: 0 6px 6px 0; background: #fff; }
+.period-toggle label { padding: 9px 10px; font-size: 12px; font-weight: 600; color: var(--text-secondary); cursor: pointer; transition: all 0.12s; border-left: 1px solid var(--border); user-select: none; display: flex; align-items: center; }
+.period-toggle label:first-child { border-left: none; }
+.period-toggle input { display: none; }
+.period-toggle input:checked + label { background: var(--navy); color: #fff; }
+
+/* ===== Load Table ===== */
+.table-wrap { overflow-x: auto; }
+.load-table { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 13px; }
+.load-table th { background: #f1f5f9; padding: 8px 6px; text-align: left; border-bottom: 2px solid #94a3b8; font-size: 11px; font-weight: 700; text-transform: uppercase; color: #334155; letter-spacing: 0.3px; white-space: nowrap; position: sticky; top: 0; z-index: 2; }
+.load-table td { padding: 7px 6px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.load-table tr:nth-child(even) td { background: #fafbfc; }
+.load-table tr:hover td { background: #eef2ff; }
+.load-table input, .load-table select { padding: 5px 6px; border: 1px solid #d1d5db; border-radius: 4px; font-size: 13px; font-family: var(--font); width: 100%; background: #fff; transition: border 0.12s; }
+.load-table input:focus, .load-table select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(245,158,11,0.15); }
+.load-table select { appearance: none; background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' fill='%2364748b'%3E%3Cpath d='M0 0l4 5 4-5z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 4px center; padding-right: 14px; }
+.load-table select.load-phase { appearance: none; background: none; text-align: center; text-align-last: center; padding: 4px 4px; font-size: 13px; }
+.load-table input[type="number"] { font-size: 14px; font-weight: 600; text-align: center; -moz-appearance: textfield; line-height: 1; }
+.load-table input[type="number"]::-webkit-outer-spin-button,
+.load-table input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.load-table input[type="checkbox"] { width: 15px; height: 15px; accent-color: var(--accent); cursor: pointer; display: block; margin: 0 auto; }
+/* ===== Column Widths ===== */
+.col-name  { width: 60px; }
+.col-type  { width: 55px; }
+.col-qty   { width: 50px; }
+.col-watts { width: 55px; }
+.col-volts { width: 50px; }
+.col-phase { width: 42px; }
+.col-dist  { width: 55px; }
+.col-cont  { width: 40px; }
+.col-del   { width: 28px; }
+
+/* ===== Buttons ===== */
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 10px 22px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; font-weight: 600; font-family: var(--font); transition: all 0.15s; white-space: nowrap; }
+.btn:active { transform: scale(0.97); }
+.btn-primary { background: var(--accent); color: #1e293b; padding: 10px 24px; font-size: 14px; font-weight: 600; }
+.btn-primary:hover { background: #d97706; box-shadow: var(--shadow-btn); transform: translateY(-1px); }
+.btn-outline { background: transparent; color: var(--text-secondary); border: 1.5px solid var(--border); padding: 10px 24px; }
+.btn-outline:hover { background: #f1f5f9; border-color: var(--text-secondary); }
+.btn-danger { background: transparent; color: #94a3b8; border: 1px solid transparent; padding: 6px 8px; font-size: 18px; line-height: 1; }
+.btn-danger:hover { background: #fef2f2; border-color: #fecaca; border-radius: 4px; }
+.actions-bar { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; gap: 12px; flex-wrap: wrap; }
+.load-count { font-size: 13px; color: var(--text-secondary); font-weight: 600; }
+
+/* ===== Loading ===== */
+.loading-overlay { display: none; align-items: center; gap: 10px; color: var(--text-secondary); font-size: 14px; font-weight: 500; }
+.spinner { width: 22px; height: 22px; border: 3px solid #e2e8f0; border-top: 3px solid var(--accent); border-radius: 50%; animation: spin 0.7s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ===== Results ===== */
+.results-section { display: none; }
+
+/* ===== Summary Cards — Unified System ===== */
+.summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; margin-bottom: 20px; }
+@media (min-width: 600px) { .summary-grid { grid-template-columns: repeat(3, 1fr); } }
+@media (min-width: 900px) { .summary-grid { grid-template-columns: repeat(6, 1fr); } }
+.summary-card { border-radius: 10px; padding: 18px 14px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.06); transition: all 0.2s; cursor: default; border: none; }
+.summary-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+.summary-card .value { font-size: 24px; font-weight: 800; font-family: var(--font-mono); letter-spacing: -0.5px; line-height: 1.2; }
+.summary-card .label { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.4px; margin-top: 3px; opacity: 0.8; }
+/* Power — Blue */
+.summary-card.va { background: #dbeafe; }
+.summary-card.va .value { color: #1e40af; }
+.summary-card.va .label { color: #1e40af; }
+.summary-card.demand { background: #dbeafe; }
+.summary-card.demand .value { color: #1e40af; }
+.summary-card.demand .label { color: #1e40af; }
+/* Financial — Amber */
+.summary-card.material { background: #fef3c7; }
+.summary-card.material .value { color: #92400e; }
+.summary-card.material .label { color: #92400e; }
+.summary-card.labor-cost { background: #fef3c7; }
+.summary-card.labor-cost .value { color: #92400e; }
+.summary-card.labor-cost .label { color: #92400e; }
+.summary-card.grand-total { background: #fef3c7; }
+.summary-card.grand-total .value { color: #78350f; font-size: 28px; }
+.summary-card.grand-total .label { color: #92400e; }
+/* Hours — Green */
+.summary-card.labor-hrs { background: #d1fae5; }
+.summary-card.labor-hrs .value { color: #065f46; }
+.summary-card.labor-hrs .label { color: #065f46; }
+
+/* ===== Results Table ===== */
+.results-table { width: 100%; border-collapse: collapse; font-size: 13px; min-width: 900px; }
+.results-table th { background: #f1f5f9; padding: 10px 8px; text-align: left; border-bottom: 2px solid #cbd5e1; font-size: 12px; font-weight: 700; text-transform: uppercase; color: #334155; letter-spacing: 0.4px; white-space: nowrap; position: sticky; top: 0; z-index: 2; }
+.results-table td { padding: 10px 8px; border-bottom: 1px solid var(--border); font-size: 13px; }
+.results-table tr:nth-child(even) td { background: #f8fafc; }
+.results-table tr:hover td { background: #eef2ff; }
+.results-table .num { font-family: var(--font-mono); font-size: 13px; text-align: right; font-weight: 500; }
+.results-table .center { text-align: center; }
+
+/* ===== VD Status Pill Badge ===== */
+.status-pill { display: inline-flex; align-items: center; gap: 4px; padding: 2px 12px; border-radius: 12px; font-size: 11px; font-weight: 700; }
+.status-pill.pass { background: #d1fae5; color: #065f46; }
+.status-pill.fail { background: #fef2f2; color: #991b1b; }
+
+/* ===== Load Type Badges ===== */
+.badge { display: inline-block; padding: 3px 10px; border-radius: 4px; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
+.badge-lighting { background: #fef3c7; color: #92400e; }
+.badge-receptacle { background: #dbeafe; color: #1e40af; }
+.badge-motor { background: #d1fae5; color: #065f46; }
+.badge-hvac { background: #ffedd5; color: #9a3412; }
+.badge-other { background: #f1f5f9; color: #475569; }
+
+/* ===== Project Bar ===== */
+.project-bar { display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 13px; color: var(--text-secondary); margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px solid var(--border); }
+.project-bar strong { color: var(--text); font-weight: 600; }
+.project-bar .sep { color: var(--border); }
+
+/* ===== Section Titles ===== */
+.section-title { font-size: 15px; font-weight: 700; color: var(--text); margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+
+/* ===== ENGINEERING REVIEW SECTION ===== */
+.review-section { margin-top: 20px; }
+
+/* Review Header */
+.review-header { margin-bottom: 16px; }
+.review-header .review-title { font-size: 16px; font-weight: 700; color: var(--text); }
+.review-header .review-meta { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+
+/* Review Summary Bar */
+.review-summary-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.review-stat { display: flex; align-items: center; gap: 6px; padding: 6px 14px; border-radius: 8px; font-size: 13px; font-weight: 600; }
+.review-stat .stat-count { font-weight: 800; font-family: var(--font-mono); }
+.review-stat.stat-pass { background: #d1fae5; color: #065f46; }
+.review-stat.stat-warn { background: #fef3c7; color: #92400e; }
+.review-stat.stat-fail { background: #fef2f2; color: #991b1b; }
+.review-stat.stat-score { background: #dbeafe; color: #1e40af; }
+
+/* Per-Load Review Cards */
+.load-review-card { border-radius: 10px; margin-bottom: 14px; overflow: hidden; border: none; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+.load-review-card:hover { box-shadow: var(--shadow-hover); }
+.load-review-card.pass { border-left: 4px solid var(--success); }
+.load-review-card.warning { border-left: 4px solid var(--warning); }
+.load-review-card.fail { border-left: 4px solid var(--danger); }
+.load-review-card-header { display: flex; justify-content: space-between; align-items: center; padding: 12px 16px; background: #fafbfc; border-bottom: 1px solid var(--border); }
+.load-review-card-header .lr-name { font-size: 14px; font-weight: 700; }
+.load-review-card-header .lr-status { display: inline-flex; align-items: center; gap: 5px; padding: 3px 12px; border-radius: 12px; font-size: 12px; font-weight: 700; }
+.lr-status.pass { background: #d1fae5; color: #065f46; }
+.lr-status.warning { background: #fef3c7; color: #92400e; }
+.lr-status.fail { background: #fef2f2; color: #991b1b; }
+
+/* Review Parameters Table */
+.review-params { width: 100%; border-collapse: collapse; font-size: 13px; }
+.review-params th { background: #f8fafc; padding: 7px 16px; text-align: left; border-bottom: 1px solid var(--border); font-size: 11px; font-weight: 700; text-transform: uppercase; color: var(--text-secondary); letter-spacing: 0.3px; }
+.review-params td { padding: 7px 16px; border-bottom: 1px solid var(--border); }
+.review-params tr:last-child td { border-bottom: none; }
+.review-params .param-name { color: var(--text-secondary); width: 40%; }
+.review-params .param-value { font-weight: 600; font-family: var(--font-mono); width: 30%; }
+.review-params .param-status { text-align: right; width: 30%; font-size: 12px; font-weight: 700; }
+.param-status.pass { color: var(--success); }
+.param-status.warning { color: var(--warning); }
+.param-status.fail { color: var(--danger); }
+.load-review-rec { padding: 10px 16px; font-size: 13px; color: var(--text-secondary); line-height: 1.5; }
+
+/* General Notes */
+.review-notes { margin-top: 16px; padding: 14px 18px; background: #f8fafc; border-radius: 8px; font-size: 13px; line-height: 1.6; color: #334155; max-width: 750px; }
+
+/* Final Verdict */
+.review-verdict { margin-top: 16px; padding: 16px 20px; border-radius: 10px; display: flex; align-items: center; gap: 14px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+.review-verdict .verdict-icon { font-size: 28px; font-weight: 800; width: 48px; height: 48px; display: flex; align-items: center; justify-content: center; border-radius: 50%; }
+.review-verdict .verdict-label { font-size: 18px; font-weight: 800; }
+.review-verdict .verdict-desc { font-size: 12px; margin-top: 2px; opacity: 0.8; }
+.verdict-acceptable { background: #d1fae5; color: #065f46; }
+.verdict-acceptable .verdict-icon { background: #a7f3d0; }
+.verdict-conditional { background: #fef3c7; color: #92400e; }
+.verdict-conditional .verdict-icon { background: #fde68a; }
+.verdict-rejected { background: #fef2f2; color: #991b1b; }
+.verdict-rejected .verdict-icon { background: #fecaca; }
+.verdict-unavailable { background: #f1f5f9; color: #475569; }
+.verdict-unavailable .verdict-icon { background: #e2e8f0; }
+
+/* ===== Empty State ===== */
+.empty-state { text-align: center; padding: 40px 20px; color: var(--text-secondary); }
+.empty-state .icon { font-size: 40px; margin-bottom: 8px; opacity: 0.5; }
+.empty-state p { font-size: 14px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="header-logo"><span>AI</span> Electrical Estimator</div>
+    <span class="header-sub">v1.0</span>
+  </div>
+  <nav class="header-nav">
+    <a href="/tables" target="_blank">&#128203; Code Tables</a>
+  </nav>
+</header>
+
+<main class="container" id="app">
+
+  <!-- Project Settings -->
+  <div class="card">
+    <div class="card-header"><span class="icon">&#9881;</span> Project Configuration</div>
+    <div class="card-body">
+      <div class="form-grid">
+        <div class="form-field">
+          <label>Project Name</label>
+          <input type="text" id="projectName" value="Sample Building" placeholder="e.g. 3-Storey Commercial">
+        </div>
+        <div class="form-field">
+          <label>Code Standard</label>
+          <select id="codeStandard">
+            <option value="PEC">PEC (Philippine Electrical Code)</option>
+            <option value="NEC">NEC (US National Electrical Code)</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Currency</label>
+          <select id="currency">
+            <option value="USD">$ USD</option>
+            <option value="AUD">A$ AUD</option>
+            <option value="PHP" selected>&#8369; PHP</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Labor Rate</label>
+          <div class="rate-group">
+            <input type="number" id="laborRate" value="800" min="0" step="50">
+            <div class="period-toggle">
+              <input type="radio" name="payPeriod" id="periodHour" value="hour">
+              <label for="periodHour">/hr</label>
+              <input type="radio" name="payPeriod" id="periodDay" value="day" checked>
+              <label for="periodDay">/day</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Load Schedule -->
+  <div class="card">
+    <div class="card-header"><span class="icon">&#128203;</span> Load Schedule</div>
+    <div class="card-body">
+      <div class="table-wrap">
+        <table class="load-table" id="loadTable">
+          <thead>
+            <tr>
+              <th class="col-name">Name</th>
+              <th class="col-type">Type</th>
+              <th class="col-qty num">Qty</th>
+              <th class="col-watts num">Watts</th>
+              <th class="col-volts num">Volts</th>
+              <th class="col-phase num" title="Phase">&#248;</th>
+              <th class="col-dist num">Dist (m)</th>
+              <th class="col-cont">Cont</th>
+              <th class="col-del"></th>
+            </tr>
+          </thead>
+          <tbody id="loadBody"></tbody>
+        </table>
+      </div>
+      <div class="actions-bar">
+        <button class="btn btn-outline" onclick="addLoad()">+ Add Load</button>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <span class="load-count" id="loadCount">0 loads</span>
+          <div class="loading-overlay" id="loading">
+            <div class="spinner"></div>
+            <span>Calculating...</span>
+          </div>
+          <button class="btn btn-primary" onclick="runEstimate()">&#128295; Calculate</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Results -->
+  <div class="card results-section" id="resultsSection">
+    <div class="card-header"><span class="icon">&#128200;</span> Estimate Results</div>
+    <div class="card-body">
+      <div class="project-bar" id="projectBar"></div>
+
+      <div class="summary-grid" id="summaryGrid"></div>
+
+      <div class="section-title">&#128221; Load &amp; Feeder Schedule</div>
+      <div class="table-wrap">
+        <table class="results-table" id="loadScheduleTable">
+          <thead>
+            <tr>
+              <th>Load</th><th>Type</th><th class="center">Qty</th><th class="num">W</th><th class="num">V</th><th class="center">Ph</th>
+              <th class="num">VA</th><th class="num">DF</th><th class="num">Demand VA</th><th class="num">I(A)</th><th class="num">Des.I</th>
+              <th>Wire</th><th class="num">Brkr</th><th>Cond</th><th class="num">VD%</th><th>VD</th>
+            </tr>
+          </thead>
+          <tbody id="loadScheduleBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Engineering Review Section -->
+      <div class="review-section" id="reviewSection">
+        <div class="review-header">
+          <div class="review-title">Engineering Compliance Review</div>
+          <div class="review-meta" id="reviewMeta">PEC 2017 Analysis</div>
+        </div>
+
+        <div class="review-summary-bar" id="reviewSummaryBar"></div>
+
+        <div id="loadReviewContainer"></div>
+
+        <div class="review-notes" id="generalNotes"></div>
+
+        <div class="review-verdict verdict-unavailable" id="verdictSection">
+          <div class="verdict-icon">i</div>
+          <div>
+            <div class="verdict-label">Review pending</div>
+            <div class="verdict-desc">Run an estimate to generate the engineering review.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script>
+// ===== Constants =====
+const LOAD_TYPES = ["lighting", "receptacle", "motor", "hvac", "other"];
+const CURRENCY_SYMBOLS = { USD: "$", AUD: "A$", PHP: "\u20B1" };
+const TYPE_BADGE = { lighting: "badge-lighting", receptacle: "badge-receptacle", motor: "badge-motor", hvac: "badge-hvac", other: "badge-other" };
+let loadCounter = 0;
+
+// ===== Load Row Management =====
+function addLoad(data) {
+  loadCounter++;
+  const tbody = document.getElementById("loadBody");
+  const tr = document.createElement("tr");
+  tr.id = "load-" + loadCounter;
+  tr.innerHTML = `
+    <td><input type="text" value="${data?.name || "Load " + loadCounter}" class="load-name"></td>
+    <td><select class="load-type">${LOAD_TYPES.map(t => `<option value="${t}"${data?.load_type === t ? " selected" : ""}>${t.charAt(0).toUpperCase()+t.slice(1)}</option>`).join("")}</select></td>
+    <td><input type="number" value="${data?.quantity || 1}" min="1" class="load-qty"></td>
+    <td><input type="number" value="${data?.wattage || 100}" min="0" class="load-watts"></td>
+    <td><input type="number" value="${data?.voltage || 230}" min="0" class="load-volts"></td>
+    <td><select class="load-phase"><option value="1"${data?.phase == 1 ? " selected" : ""}>1</option><option value="3"${data?.phase == 3 ? " selected" : ""}>3</option></select></td>
+    <td><input type="number" value="${data?.distance_m || 20}" min="0" class="load-dist"></td>
+    <td style="text-align:center"><input type="checkbox" class="load-cont"${data?.continuous !== false ? " checked" : ""}></td>
+    <td><button class="btn btn-danger" onclick="removeLoad(this)" title="Remove">&times;</button></td>
+  `;
+  tbody.appendChild(tr);
+  updateLoadCount();
+}
+
+function removeLoad(btn) { btn.closest("tr").remove(); updateLoadCount(); }
+
+function updateLoadCount() {
+  document.getElementById("loadCount").textContent = document.querySelectorAll("#loadBody tr").length + " load(s)";
+}
+
+function getLoads() {
+  return Array.from(document.querySelectorAll("#loadBody tr")).map(tr => ({
+    name: tr.querySelector(".load-name").value,
+    load_type: tr.querySelector(".load-type").value,
+    quantity: parseInt(tr.querySelector(".load-qty").value) || 1,
+    wattage: parseFloat(tr.querySelector(".load-watts").value) || 0,
+    voltage: parseFloat(tr.querySelector(".load-volts").value) || 0,
+    phase: parseInt(tr.querySelector(".load-phase").value) || 1,
+    distance_m: parseFloat(tr.querySelector(".load-dist").value) || 0,
+    continuous: tr.querySelector(".load-cont").checked,
+  }));
+}
+
+// ===== Calculate =====
+async function runEstimate() {
+  const payPeriod = document.querySelector('input[name="payPeriod"]:checked').value;
+  const data = {
+    project_name: document.getElementById("projectName").value || "Untitled",
+    code_standard: document.getElementById("codeStandard").value,
+    currency: document.getElementById("currency").value,
+    pay_period: payPeriod,
+    labor_rate: parseFloat(document.getElementById("laborRate").value) || 0,
+    loads: getLoads(),
+  };
+
+  if (data.loads.length === 0) { alert("Add at least one load."); return; }
+
+  const loading = document.getElementById("loading");
+  const resultsSection = document.getElementById("resultsSection");
+  loading.style.display = "flex";
+  resultsSection.style.display = "none";
+
+  try {
+    const resp = await fetch("/api/estimate", {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+    });
+    if (!resp.ok) { const err = await resp.text(); alert("Error: " + err); return; }
+    const result = await resp.json();
+    renderResults(result, data);
+  } catch (e) {
+    alert("Network error: " + e.message);
+  } finally {
+    loading.style.display = "none";
+  }
+}
+
+// ===== Render Results =====
+function renderResults(r, req) {
+  const sym = CURRENCY_SYMBOLS[req.currency] || "$";
+  const payPeriod = req.pay_period === "day" ? "day" : "hr";
+  const rateLabel = req.labor_rate + "/" + payPeriod;
+
+  // Project bar
+  document.getElementById("projectBar").innerHTML =
+    "<strong>" + r.project_name + "</strong>" +
+    '<span class="sep">|</span> ' + r.code_standard +
+    '<span class="sep">|</span> Rate: ' + sym + rateLabel +
+    '<span class="sep">|</span> ' + r.loads.length + " load(s)";
+
+  // Load schedule table
+  const tbody = document.getElementById("loadScheduleBody");
+  tbody.innerHTML = "";
+  r.loads.forEach(function(o) {
+    const badge = TYPE_BADGE[o.load_type] || "badge-other";
+    const vdClass = o.voltage_drop_pass ? "pass" : "fail";
+    const vdIcon = o.voltage_drop_pass ? "\u2713" : "\u2717";
+    const tr = document.createElement("tr");
+    tr.innerHTML =
+      "<td>" + o.name + "</td>" +
+      '<td><span class="badge ' + badge + '">' + o.load_type + "</span></td>" +
+      '<td class="center">' + o.quantity + "</td>" +
+      '<td class="num">' + o.wattage + "</td>" +
+      '<td class="num">' + o.voltage + "</td>" +
+      '<td class="center">' + o.phase + "</td>" +
+      '<td class="num">' + o.total_va.toLocaleString() + "</td>" +
+      '<td class="num" title="' + o.demand_factor_label + '">' + (o.demand_factor*100).toFixed(0) + "%</td>" +
+      '<td class="num">' + o.demand_va.toLocaleString() + "</td>" +
+      '<td class="num">' + o.current_a + "</td>" +
+      '<td class="num">' + o.design_current_a + "</td>" +
+      "<td><strong>" + o.wire_size + "</strong></td>" +
+      '<td class="num">' + o.breaker_a + "A</td>" +
+      "<td>" + o.conduit_size + "</td>" +
+      '<td class="num">' + o.voltage_drop_pct + "%</td>" +
+      '<td class="center"><span class="status-pill ' + vdClass + '">' + vdIcon + " " + (o.voltage_drop_pass ? "PASS" : "FAIL") + "</span></td>";
+    tbody.appendChild(tr);
+  });
+
+  // Summary cards
+  const grid = document.getElementById("summaryGrid");
+  grid.innerHTML =
+    '<div class="summary-card va"><div class="value">' + r.total_connected_va.toLocaleString() + '</div><div class="label">\u26a1 Connected VA</div></div>' +
+    '<div class="summary-card demand"><div class="value">' + r.total_demand_va.toLocaleString() + '</div><div class="label">\ud83d\udcca Demand VA</div></div>' +
+    '<div class="summary-card material"><div class="value">' + sym + r.material_cost.toLocaleString() + '</div><div class="label">\ud83e\uddf1 Material</div></div>' +
+    '<div class="summary-card labor-hrs"><div class="value">' + r.labor_hours + ' hrs</div><div class="label">\ud83d\udd50 Labor Hours</div></div>' +
+    '<div class="summary-card labor-cost"><div class="value">' + sym + r.labor_cost.toLocaleString() + '</div><div class="label">\ud83d\udcb0 Labor @ ' + sym + parseFloat(req.labor_rate) + "/" + payPeriod + '</div></div>' +
+    '<div class="summary-card grand-total"><div class="value">' + sym + r.grand_total.toLocaleString() + '</div><div class="label">\ud83c\udfc6 Grand Total</div></div>';
+
+  // Engineer review
+  renderReview(r);
+
+  // Show results
+  const resultsSection = document.getElementById("resultsSection");
+  resultsSection.style.display = "block";
+  resultsSection.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderReview(r) {
+  var review = r.engineer_review;
+  if (!review || !review.verdict) return;
+
+  document.getElementById("reviewMeta").textContent = r.code_standard + " 2017 Analysis";
+
+  // Summary bar
+  var passCount = 0, warnCount = 0, failCount = 0;
+  if (review.load_reviews) {
+    review.load_reviews.forEach(function(lr) {
+      if (lr.status === "pass") passCount++;
+      else if (lr.status === "warning") warnCount++;
+      else if (lr.status === "fail") failCount++;
+    });
+  }
+  document.getElementById("reviewSummaryBar").innerHTML =
+    '<div class="review-stat stat-pass"><span>\u2713 PASS</span><span class="stat-count">' + passCount + '</span></div>' +
+    '<div class="review-stat stat-warn"><span>\u26a0 WARN</span><span class="stat-count">' + (review.warnings_count || warnCount) + '</span></div>' +
+    '<div class="review-stat stat-fail"><span>\u2717 FAIL</span><span class="stat-count">' + (review.fail_count || failCount) + '</span></div>' +
+    '<div class="review-stat stat-score"><span>Score</span><span class="stat-count">' + (review.compliance_score || 0) + '%</span></div>';
+
+  // Per-load review cards
+  var container = document.getElementById("loadReviewContainer");
+  container.innerHTML = "";
+  if (review.load_reviews && review.load_reviews.length > 0) {
+    review.load_reviews.forEach(function(lr) {
+      var statusIcon = lr.status === "pass" ? "\u2713" : lr.status === "warning" ? "\u26a0" : "\u2717";
+      var statusUpper = lr.status.toUpperCase();
+
+      var checksRows = "";
+      if (lr.checks && lr.checks.length > 0) {
+        lr.checks.forEach(function(c) {
+          var cIcon = c.status === "pass" ? "\u2713" : c.status === "warning" ? "\u26a0" : "\u2717";
+          checksRows += '<tr>' +
+            '<td class="param-name">' + c.parameter + '</td>' +
+            '<td class="param-value">' + c.value + '</td>' +
+            '<td class="param-status ' + c.status + '">' + cIcon + ' ' + c.status.toUpperCase() + '</td>' +
+            '</tr>';
+        });
+      }
+
+      var cardHtml =
+        '<div class="load-review-card ' + lr.status + '">' +
+        '<div class="load-review-card-header">' +
+        '<span class="lr-name">' + lr.name + '</span>' +
+        '<span class="lr-status ' + lr.status + '">' + statusIcon + ' ' + statusUpper + '</span>' +
+        '</div>' +
+        '<table class="review-params"><tbody>' + (checksRows || '<tr><td style="padding:8px 16px;color:var(--text-secondary)">No detailed checks available</td></tr>') + '</tbody></table>' +
+        (lr.recommendation ? '<div class="load-review-rec">' + lr.recommendation + '</div>' : "") +
+        '</div>';
+      container.innerHTML += cardHtml;
+    });
+  } else {
+    container.innerHTML = '<div style="padding:12px 0;color:var(--text-secondary);font-size:13px;">No load-by-load review available.</div>';
+  }
+
+  // General notes
+  var notesEl = document.getElementById("generalNotes");
+  if (review.general_notes) {
+    notesEl.textContent = review.general_notes;
+    notesEl.style.display = "block";
+  } else {
+    notesEl.style.display = "none";
+  }
+
+  // Verdict
+  var verdict = document.getElementById("verdictSection");
+  var vIcon, vLabel, vDesc;
+  switch (review.verdict) {
+    case "acceptable":
+      vIcon = "\u2713"; vLabel = review.verdict_label || "ACCEPTABLE"; vDesc = "All systems comply with applicable code requirements";
+      verdict.className = "review-verdict verdict-acceptable"; break;
+    case "conditional":
+      vIcon = "\u26a0"; vLabel = review.verdict_label || "CONDITIONAL"; vDesc = "Minor corrections recommended";
+      verdict.className = "review-verdict verdict-conditional"; break;
+    case "rejected":
+      vIcon = "\u2717"; vLabel = review.verdict_label || "REJECTED"; vDesc = "Significant code violations detected — professional engineering review required";
+      verdict.className = "review-verdict verdict-rejected"; break;
+    default:
+      vIcon = "i"; vLabel = review.verdict_label || "Unavailable"; vDesc = "";
+      verdict.className = "review-verdict verdict-unavailable";
+  }
+  verdict.innerHTML =
+    '<div class="verdict-icon">' + vIcon + '</div>' +
+    '<div><div class="verdict-label">' + vLabel + '</div>' +
+    (vDesc ? '<div class="verdict-desc">' + vDesc + '</div>' : "") +
+    '</div>';
+}
+
+// ===== Init =====
+addLoad({ name: "Lighting F1", load_type: "lighting", quantity: 30, wattage: 40, voltage: 230, phase: 1, distance_m: 25 });
+addLoad({ name: "Receptacles F1", load_type: "receptacle", quantity: 20, wattage: 100, voltage: 230, phase: 1, distance_m: 20, continuous: false });
+addLoad({ name: "Split-Type AC", load_type: "hvac", quantity: 4, wattage: 1500, voltage: 230, phase: 1, distance_m: 15 });
+</script>
+</body>
+</html>

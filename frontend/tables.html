@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Code Reference Tables — AI Electrical Estimator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --navy: #0f172a;
+  --accent: #f59e0b;
+  --accent-light: #fef3c7;
+  --card-bg: #ffffff;
+  --bg: #f1f5f9;
+  --text: #1e293b;
+  --text-secondary: #64748b;
+  --text-light: #94a3b8;
+  --border: #e2e8f0;
+  --font: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Fira Code', monospace;
+  --shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.06);
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: var(--font);
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+header {
+  background: var(--navy);
+  background-image:
+    linear-gradient(rgba(255,255,255,0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,0.02) 1px, transparent 1px);
+  background-size: 40px 40px;
+  border-bottom: 3px solid var(--accent);
+  padding: 0 24px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.header-logo {
+  font-size: 20px;
+  font-weight: 800;
+  color: #fff;
+  letter-spacing: -0.5px;
+}
+.header-logo span { color: var(--accent); }
+.header-nav a {
+  color: var(--text-light);
+  text-decoration: none;
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 6px;
+  transition: all 0.15s;
+}
+.header-nav a:hover { background: rgba(255,255,255,0.1); color: #fff; }
+
+.container { max-width: 1200px; margin: 0 auto; padding: 24px; }
+
+.controls {
+  display: flex;
+  gap: 15px;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+.controls select {
+  padding: 9px 12px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  font-size: 14px;
+  font-family: var(--font);
+  background: #fff;
+  color: var(--text);
+}
+.controls select:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(245,158,11,0.1); }
+.controls .status { font-size: 13px; color: var(--text-secondary); }
+
+.card {
+  background: var(--card-bg);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  margin-bottom: 20px;
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.card-header {
+  padding: 14px 20px;
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  background: #fafbfc;
+  border-bottom: 1px solid var(--border);
+}
+.card-body { padding: 20px; }
+.card h3 { font-size: 14px; margin: 16px 0 8px; color: var(--text-secondary); }
+.note { font-size: 12px; color: var(--text-light); margin-top: 4px; font-style: italic; }
+
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th {
+  background: #f8fafc;
+  padding: 9px 8px;
+  text-align: left;
+  border-bottom: 2px solid var(--border);
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--text-secondary);
+  letter-spacing: 0.3px;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+td { padding: 6px 8px; border-bottom: 1px solid var(--border); }
+tr:hover td { background: #f8faff; }
+.table-wrap { overflow-x: auto; }
+
+.badge {
+  display: inline-block;
+  background: #dbeafe;
+  color: #1e40af;
+  padding: 3px 10px;
+  border-radius: 12px;
+  font-size: 11px;
+  font-weight: 600;
+  font-family: var(--font-mono);
+}
+
+#loading { text-align: center; padding: 60px 20px; color: var(--text-secondary); }
+.spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid #e2e8f0;
+  border-top: 3px solid var(--accent);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  margin: 0 auto 12px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-logo"><span>AI</span> Electrical Estimator</div>
+  <nav class="header-nav"><a href="/">&larr; Estimator</a></nav>
+</header>
+
+<div class="container">
+  <div class="controls">
+    <label style="font-weight:600;font-size:13px;">Standard:</label>
+    <select id="standardSelect" onchange="loadTables()">
+      <option value="PEC">PEC (Philippine Electrical Code)</option>
+      <option value="NEC">NEC (US National Electrical Code)</option>
+    </select>
+    <span class="status" id="status"></span>
+  </div>
+
+  <div id="loading"><div class="spinner"></div><span>Loading tables...</span></div>
+  <div id="content" style="display:none;"></div>
+</div>
+
+<script>
+async function loadTables() {
+  const std = document.getElementById("standardSelect").value;
+  const loading = document.getElementById("loading");
+  const content = document.getElementById("content");
+  loading.style.display = "block";
+  content.style.display = "none";
+  document.getElementById("status").textContent = "";
+
+  try {
+    const resp = await fetch("/api/tables/" + std);
+    if (!resp.ok) throw new Error("Failed to load");
+    const data = await resp.json();
+    render(data);
+  } catch (e) {
+    loading.innerHTML = '<p>Error loading tables. Make sure the backend is running.</p>';
+  }
+}
+
+function render(data) {
+  const content = document.getElementById("content");
+  content.innerHTML = "";
+  content.style.display = "block";
+  document.getElementById("loading").style.display = "none";
+  document.getElementById("status").textContent = "Loaded " + data.standard + " Tables";
+
+  // Ampacity
+  const ampSection = document.createElement("div");
+  ampSection.className = "card";
+  const ampRef = data.standard === "PEC" ? "PEC Table 3.10.2.6" : "NEC Table 310.16";
+  ampSection.innerHTML = `<div class="card-header">Ampacity — Copper (75°C)</div><div class="card-body"><span class="note">Based on ${ampRef} (75°C column)</span>`;
+
+  const ampDiv = document.createElement("div");
+  ampDiv.className = "table-wrap";
+  const mainAmp = data.ampacity["75°C (THHW, THWN)"];
+  const sizes = Object.keys(mainAmp);
+  let html = '<table><thead><tr><th>Wire Size</th>';
+  Object.keys(data.ampacity).forEach(col => { html += `<th>${col}</th>`; });
+  html += '</tr></thead><tbody>';
+  sizes.forEach(sz => {
+    html += `<tr><td><strong>${sz}</strong></td>`;
+    Object.values(data.ampacity).forEach(col => {
+      html += `<td class="${col[sz] ? '' : ''}">${col[sz] || '-'} A</td>`;
+    });
+    html += '</tr>';
+  });
+  html += '</tbody></table>';
+  ampDiv.innerHTML = html;
+  ampSection.querySelector(".card-body").appendChild(ampDiv);
+
+  // Resistance
+  const resDiv = document.createElement("div");
+  resDiv.style.marginTop = "16px";
+  resDiv.innerHTML = '<h3>Resistance at 75°C (Copper, Ω/km)</h3><div class="table-wrap"><table><thead><tr><th>Size</th><th>Ω/km</th></tr></thead><tbody>' +
+    Object.entries(data.wire_resistance).map(([sz, r]) => `<tr><td>${sz}</td><td class="num">${r}</td></tr>`).join("") +
+    '</tbody></table></div>';
+  ampSection.querySelector(".card-body").appendChild(resDiv);
+  content.appendChild(ampSection);
+
+  // Aluminum
+  const alSection = document.createElement("div");
+  alSection.className = "card";
+  alSection.innerHTML = '<div class="card-header">Ampacity — Aluminum (75°C)</div><div class="card-body">';
+  const alData = data.ampacity_aluminum["75°C (THHW, THWN)"];
+  if (alData) {
+    let alHtml = '<div class="table-wrap"><table><thead><tr><th>Size</th><th>Ampacity</th></tr></thead><tbody>';
+    Object.entries(alData).forEach(([sz, a]) => { alHtml += `<tr><td>${sz}</td><td>${a} A</td></tr>`; });
+    alHtml += '</tbody></table></div>';
+    alSection.querySelector(".card-body").innerHTML += alHtml;
+  }
+  content.appendChild(alSection);
+
+  // Demand Factors
+  const dfSection = document.createElement("div");
+  dfSection.className = "card";
+  dfSection.innerHTML = '<div class="card-header">Demand Factors</div><div class="card-body">';
+  data.demand_factors.forEach(df => {
+    const block = document.createElement("div");
+    block.style.marginBottom = "16px";
+    block.innerHTML = `<h3>${df.title}</h3><div class="table-wrap"><table><thead><tr><th>Range (VA)</th><th>Factor</th></tr></thead><tbody>` +
+      df.rows.map(r => `<tr><td>${r.range}</td><td><strong>${r.percent}</strong></td></tr>`).join("") +
+      '</tbody></table></div>';
+    dfSection.querySelector(".card-body").appendChild(block);
+  });
+  content.appendChild(dfSection);
+
+  // Breaker Sizes
+  const brSection = document.createElement("div");
+  brSection.className = "card";
+  const brRef = data.standard === "PEC" ? "PEC Art. 2.40" : "NEC 240.6";
+  brSection.innerHTML = `<div class="card-header">Standard Breaker Sizes</div><div class="card-body"><span class="note">${brRef}</span><div style="margin-top:10px;display:flex;flex-wrap:wrap;gap:6px;">` +
+    data.breaker_sizes.map(b => `<span class="badge">${b}A</span>`).join("") +
+    '</div></div>';
+  content.appendChild(brSection);
+
+  // Conduit Fill
+  const conduit = data.conduit;
+  const cSection = document.createElement("div");
+  cSection.className = "card";
+  cSection.innerHTML = `<div class="card-header">Conduit Fill — EMT</div><div class="card-body"><span class="note">${conduit.label}</span>`;
+  const condDiv = document.createElement("div");
+  condDiv.className = "table-wrap";
+  const wireCols = Object.keys(conduit.rows[0]).filter(k => k !== "size");
+  let condHtml = '<table style="margin-top:8px;"><thead><tr><th>Conduit</th>';
+  wireCols.forEach(col => { condHtml += `<th>${col}</th>`; });
+  condHtml += '</tr></thead><tbody>';
+  conduit.rows.forEach(row => {
+    condHtml += `<tr><td><strong>${row.size}</strong></td>`;
+    wireCols.forEach(col => { condHtml += `<td>${row[col] !== undefined ? row[col] : '-'}</td>`; });
+    condHtml += '</tr>';
+  });
+  condHtml += '</tbody></table>';
+  condDiv.innerHTML = condHtml;
+  cSection.querySelector(".card-body").appendChild(condDiv);
+  content.appendChild(cSection);
+}
+
+loadTables();
+</script>
+</body>
+</html>
