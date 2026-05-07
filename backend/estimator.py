@@ -232,7 +232,7 @@ async def call_deepseek_review(input_data, outputs, costs, effective_rate) -> En
         return EngineerReview(
             verdict="unavailable",
             verdict_label="Configure DeepSeek API key in .env file",
-            general_notes="No API key configured. Add DEEPSEEK_API_KEY to your .env file to enable AI engineering review.",
+            general_notes="No API key configured. Add DEEPSEEK_API_KEY to your .env file to enable engineering review.",
         )
 
     prompt = _build_review_prompt(input_data, outputs, costs, effective_rate)

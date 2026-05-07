@@ -1,4 +1,4 @@
-# AI Electrical Estimator — Specifications v1.0
+# Electrical Estimator — Specifications v1.0
 
 ## Purpose
 Automated load estimation, wire sizing, voltage drop calculation, and bill-of-materials generation for electrical contractors and engineers. Supports PEC (Philippine Electrical Code) and NEC (US National Electrical Code).
